@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import FacultyDocument from "@/models/FacultyDocument";
 import { getCurrentFaculty } from "@/lib/auth";
-import { uploadDocument } from "@/lib/cloudinary";
+import { storeFacultyDocument } from "@/lib/faculty-doc-storage";
 
 const MAX_BYTES = 10 * 1024 * 1024; // Cloudinary free-plan limit for raw files
 
@@ -77,18 +77,19 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const uploaded = await uploadDocument(buffer, file.name, file.type);
+    const resolvedTitle = (title || file.name.replace(/\.[^.]+$/, "")).slice(0, 150);
+    const stored = await storeFacultyDocument(buffer, file.name, file.type, year, resolvedTitle);
 
     await connectDB();
     const doc = await FacultyDocument.create({
-      title: (title || file.name.replace(/\.[^.]+$/, "")).slice(0, 150),
+      title: resolvedTitle,
       year,
       fileName: file.name,
       mimeType: file.type,
       size: file.size,
-      url: uploaded.url,
-      publicId: uploaded.publicId,
-      resourceType: uploaded.resourceType,
+      url: stored.url,
+      publicId: stored.publicId,
+      resourceType: stored.resourceType,
       uploadedBy: session.id,
       uploadedByName: session.username,
     });

@@ -3,7 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db";
 import FacultyDocument from "@/models/FacultyDocument";
 import { getCurrentFaculty } from "@/lib/auth";
-import { deleteDocument } from "@/lib/cloudinary";
+import { deleteFacultyDocument } from "@/lib/faculty-doc-storage";
 
 // Faculty can delete only the documents they uploaded.
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +21,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   }
 
   await doc.deleteOne();
-  deleteDocument(doc.publicId, doc.resourceType).catch(() => {});
+  deleteFacultyDocument(doc.publicId, doc.resourceType).catch(() => {});
 
   return NextResponse.json({ ok: true });
 }

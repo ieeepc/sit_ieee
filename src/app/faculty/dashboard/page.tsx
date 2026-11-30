@@ -14,6 +14,7 @@ import {
   Presentation,
   Loader2,
   LogOut,
+  Plus,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -59,6 +60,7 @@ function Dashboard({ faculty }: { faculty: NonNullable<SessionFaculty> }) {
   const router = useRouter();
   const { setFaculty } = useSession();
   const [docs, setDocs] = useState<FacultyDoc[] | null>(null);
+  const [addYear, setAddYear] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -154,7 +156,22 @@ function Dashboard({ faculty }: { faculty: NonNullable<SessionFaculty> }) {
                     {list.length} document{list.length === 1 ? "" : "s"}
                   </span>
                   <span className="h-px flex-1 bg-border" />
+                  <button
+                    onClick={() => setAddYear((current) => (current === year ? null : year))}
+                    className="flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-xs font-medium text-text-muted transition-colors hover:border-accent-cyan/60 hover:text-accent-cyan"
+                  >
+                    <Plus size={13} /> Add document
+                  </button>
                 </div>
+                {addYear === year && (
+                  <YearAddForm
+                    year={year}
+                    onUploaded={(d) => {
+                      setDocs((prev) => [d, ...(prev ?? [])]);
+                      setAddYear(null);
+                    }}
+                  />
+                )}
                 <ol className="grid gap-3 sm:grid-cols-2">
                   {list.map((d) => (
                     <DocRow
@@ -262,6 +279,81 @@ function UploadCard({ onUploaded }: { onUploaded: (d: FacultyDoc) => void }) {
       >
         {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
         {uploading ? "Uploading…" : "Upload"}
+      </button>
+    </form>
+  );
+}
+
+function YearAddForm({ year, onUploaded }: { year: number; onUploaded: (d: FacultyDoc) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0] ?? null;
+    if (f && f.size > MAX_BYTES) {
+      toast.error("File must be under 10MB.");
+      e.target.value = "";
+      return;
+    }
+    setFile(f);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!file) {
+      toast.error("Choose a file to upload.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("title", title);
+      body.append("year", String(year));
+      const res = await fetch("/api/faculty/documents", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      onUploaded(data.document);
+      toast.success(`Document added to ${year}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="glass-card mb-4 grid items-end gap-3 rounded-xl p-4 sm:grid-cols-[1fr_1fr_auto]"
+    >
+      <label className="block">
+        <span className="mb-1.5 block text-xs font-medium text-text-muted">Title (optional)</span>
+        <input
+          value={title}
+          maxLength={150}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Defaults to the file name"
+          className={inputClass}
+        />
+      </label>
+      <label className="block cursor-pointer">
+        <span className="mb-1.5 block text-xs font-medium text-text-muted">File</span>
+        <span className={`${inputClass} flex items-center gap-2 text-text-muted`}>
+          <FileText size={15} className="shrink-0" />
+          <span className="truncate">{file ? file.name : `Choose a file for ${year}`}</span>
+        </span>
+        <input ref={fileRef} type="file" accept={ACCEPT} onChange={handleFile} className="sr-only" />
+      </label>
+      <button
+        type="submit"
+        disabled={uploading || !file}
+        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-cyan to-accent-violet px-5 py-2.5 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.01] disabled:opacity-60 disabled:hover:scale-100"
+      >
+        {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+        {uploading ? "Uploading…" : "Add"}
       </button>
     </form>
   );
