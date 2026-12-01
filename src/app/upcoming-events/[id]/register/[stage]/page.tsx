@@ -46,7 +46,7 @@ export default async function RegistrationStagePage({
   const eventId = event.slug || event._id;
 
   return (
-    <main className="bg-bg px-5 py-10 text-text sm:py-14">
+    <main className="px-5 py-10 text-text sm:py-14">
       <div className="mx-auto w-full max-w-3xl">
         <Link
           href="/upcoming-events"

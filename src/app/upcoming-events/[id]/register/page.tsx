@@ -52,7 +52,7 @@ export default async function RegisterPage({ params }: PageProps<"/upcoming-even
     const eventId = event.slug || event._id;
 
     return (
-      <main className="bg-bg px-5 py-12 text-text sm:py-16">
+      <main className="px-5 py-12 text-text sm:py-16">
         <div className="mx-auto w-full max-w-3xl">
           <Link
             href="/upcoming-events"
