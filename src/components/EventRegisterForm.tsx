@@ -193,6 +193,10 @@ export default function EventRegisterForm({
           JSON.stringify({ teamName, collegeName, domain, teamSize: memberCount })
         );
         sessionStorage.setItem(`hackz-team-size-${eventId}`, String(memberCount));
+        // Starting a fresh application unlocks the abstract step again, so a team can
+        // reapply with the same details without being stuck on the completed card.
+        sessionStorage.removeItem(`hackz-abstract-${eventId}`);
+        setSubmitted(false);
         setTeamDetailsSaved(true);
         setStep(2);
         router.push(`/upcoming-events/${eventId}/register/team`);
@@ -277,6 +281,17 @@ export default function EventRegisterForm({
     } finally {
       setSubmitting(false);
     }
+  }
+
+  // Lets a team that already submitted reopen the upload step. The saved team details
+  // and members are reused, so a re-application does not need retyping.
+  function startAnotherSubmission() {
+    sessionStorage.removeItem(`hackz-abstract-${eventId}`);
+    setSubmitted(false);
+    setShowSuccess(false);
+    setUploadedAbstracts([]);
+    setWhatsappLink("");
+    setAbstract(null);
   }
 
   if (done) {
@@ -430,6 +445,20 @@ export default function EventRegisterForm({
               Join the WhatsApp group
             </a>
           )}
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="mx-auto max-w-sm text-xs leading-relaxed text-text-muted">
+              Need to submit again? Your team details and members are kept — choose a new abstract file to register
+              this team once more.
+            </p>
+            <button
+              type="button"
+              onClick={startAnotherSubmission}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border-strong px-4 py-2 text-xs font-semibold transition-colors hover:bg-fg/[0.04]"
+            >
+              <Upload size={14} />
+              Submit another abstract
+            </button>
+          </div>
         </div>
         {showSuccess && <SuccessDialog onClose={() => setShowSuccess(false)} />}
       </>

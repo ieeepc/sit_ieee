@@ -47,6 +47,10 @@ export default async function UpcomingEventsPage() {
     : isHackZ
       ? { src: "/events/hack-z-poster-2026.png", width: 1600, height: 1066 }
       : null;
+  // The extended-deadline artwork sits beside the main HACK-Z poster.
+  const deadlinePoster = isHackZ
+    ? { src: "/events/hack-z-abstract-deadline-2026.png", width: 1080, height: 1080 }
+    : null;
 
   return (
     <div className="mx-auto w-full px-5 pb-16 pt-4 sm:px-8 sm:pb-20 sm:pt-6 lg:px-12 lg:pb-24">
@@ -92,21 +96,34 @@ export default async function UpcomingEventsPage() {
                   Hurry! Registration closes on {formatDate(featured.registrationDeadline)}
                 </div>
               )}
-              <div className={featuredPoster ? "lg:grid lg:grid-cols-[auto_1fr] lg:items-center" : ""}>
+              <div className={featuredPoster ? "xl:grid xl:grid-cols-[auto_1fr] xl:items-center" : ""}>
                 {featuredPoster && (
-                  <div className="px-4 pt-4 sm:px-8 lg:py-6 lg:pl-6 lg:pr-0">
-                    <Image
-                      src={featuredPoster.src}
-                      alt={featured.name}
-                      width={featuredPoster.width}
-                      height={featuredPoster.height}
-                      sizes="(min-width: 640px) 512px, 100vw"
-                      className="mx-auto h-auto max-h-[calc(100svh-17rem)] w-auto max-w-full rounded-2xl lg:max-w-[460px]"
-                      priority
-                    />
+                  <div className="px-4 pt-4 sm:px-8 xl:py-6 xl:pl-6 xl:pr-0">
+                    <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap xl:flex-nowrap">
+                      <Image
+                        src={featuredPoster.src}
+                        alt={featured.name}
+                        width={featuredPoster.width}
+                        height={featuredPoster.height}
+                        sizes="(min-width: 1280px) 360px, (min-width: 640px) 320px, 100vw"
+                        className="mx-auto h-auto w-auto max-w-full rounded-2xl sm:max-w-[320px] lg:max-w-[360px] xl:max-h-[calc(100svh-17rem)] xl:max-w-[340px]"
+                        priority
+                      />
+                      {deadlinePoster && (
+                        <Image
+                          src={deadlinePoster.src}
+                          alt={`${featured.name} abstract submission deadline extended to 9 December 2026, 11:59 PM`}
+                          width={deadlinePoster.width}
+                          height={deadlinePoster.height}
+                          sizes="(min-width: 640px) 250px, 100vw"
+                          className="mx-auto h-auto w-auto max-w-[280px] rounded-2xl sm:max-w-[220px] xl:max-w-[250px]"
+                          loading="eager"
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
-                <div className="mx-auto flex max-w-3xl flex-col p-7 sm:p-10 lg:mx-0">
+                <div className="mx-auto flex max-w-3xl flex-col p-7 sm:p-10 xl:mx-0">
                   {(featured.date || featured.time || featured.location) && (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-accent-cyan sm:text-sm">
                       {featured.date && (
@@ -135,6 +152,12 @@ export default async function UpcomingEventsPage() {
                   <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-text-muted sm:text-base">
                     {featured.description}
                   </p>
+                  {isHackZ && featured.registrationDeadline && (
+                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-amber/10 px-3 py-1.5 text-xs font-semibold text-accent-amber sm:text-sm">
+                      <Clock size={14} />
+                      Abstract submission deadline extended to {formatDate(featured.registrationDeadline)}, 11:59 PM
+                    </p>
+                  )}
                   {featured.openRegistration ? (
                     <Link
                       href={registerHref(featured)}
