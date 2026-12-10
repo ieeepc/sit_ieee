@@ -5,7 +5,7 @@ import UpcomingEvent from "@/models/UpcomingEvent";
 import Reveal from "@/components/Reveal";
 import { formatDate } from "@/lib/utils";
 import { isEventOver } from "@/lib/events";
-import { CalendarDays, MapPin, ArrowUpRight, Clapperboard, Clock, FileText, Download } from "lucide-react";
+import { CalendarDays, MapPin, ArrowUpRight, Clapperboard, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -37,19 +37,71 @@ async function getEvents(): Promise<EventItem[]> {
   return [...events.filter((e) => e.date), ...events.filter((e) => !e.date)];
 }
 
+const shortlistedTeams: [team: string, lead: string][] = [
+  ["VYROX", "Yashaswini BM"],
+  ["BlueBerry", "Harsha T C"],
+  ["Neuro automaton", "Sushanth Suresh Nayak"],
+  ["TEAM_NEXUS", "BINDUDHARA D"],
+  ["Avyukt", "Shreya B"],
+  ["Cortexcare", "Ashraf Ali"],
+  ["energy detectives", "Mamatha YR"],
+  ["ONE WAVE", "Rahul Reddy"],
+  ["Codebyte", "Aishwarya K"],
+  ["Team LO-KI", "Ganesh H K"],
+  ["NexRay", "Prashanth B"],
+  ["Mind Mesh", "Shishir B S"],
+  ["Smart Squads", "Gurukiran AM"],
+  ["ScamBusters", "GR KUSUM"],
+  ["PROTOCOL", "Bhuvan k"],
+  ["Zero to one", "Harsha Raj A B"],
+  ["Lazarus", "Vivek Tiwary"],
+  ["team compact", "Mohammed Ebrahim Khan"],
+  ["ZENVORA", "Minaaz.k"],
+  ["SASI", "Ishwari Umesh Karale"],
+  ["BB Squad", "Shilpa Shree K"],
+  ["KEVIN", "Amogh S Gudadinni"],
+  ["Infinity labs", "S Vishnuprathap"],
+  ["spark", "Vijay As"],
+  ["codecatalyts", "Sukrutha S"],
+  ["Photon Squad", "Suraj Hanamat Herur"],
+  ["Pulse Forge", "DhanaShree V"],
+  ["hackeverse", "Amruth R"],
+  ["Block sovereigns", "Sriharsha N"],
+  ["DWI PRATHI", "Prathviraj Prabhu"],
+  ["Quantum_Coders", "MOHAMED FAZIL PASHA"],
+  ["Hacksmith", "Nayana N"],
+  ["Golden Dawn", "Disha kumarswamy"],
+  ["Cold & Code", "KR Tejas Kumar"],
+  ["THINKERS", "SINCHANA L R"],
+  ["Veritix", "Ashwini N S"],
+  ["TRACEFORGE", "Rishi N"],
+  ["Na'vi", "Likhitha K M"],
+  ["Team aura", "Darshini K"],
+  ["Code of Duty", "Pruthvi S"],
+  ["Byte Builders", "Raksha Sunil"],
+  ["BLUENEX", "Gopi Krishna S"],
+  ["ABCD", "Nandini S"],
+  ["QUADRA X", "suman R"],
+  ["CardioNexus", "Kush Aeron"],
+  ["Team X", "Navya L R"],
+  ["Pub/Sub", "Maria Arshad"],
+  ["Rocket", "Kusumitha BS"],
+  ["Error 505: Team Missing", "Gahana B M"],
+  ["Innovtrix", "Brunda S"],
+  ["MADMAX", "DARSHAN G M"],
+  ["AI Hurricanes", "Tharun S"],
+  ["Bio Blooms", "ANANYA S"],
+  ["Runtime Error", "INDU"],
+  ["Team NEURONEX", "Nishita S"],
+];
+
 export default async function UpcomingEventsPage() {
   const events = await getEvents();
   const [featured, ...rest] = events;
   const isHackZ = !!featured && /hack[- ]?z/i.test(`${featured.name} ${featured.slug ?? ""}`);
-  // HACK-Z ships its poster with the repo, so the featured card still shows art before an upload exists.
-  const featuredPoster = featured?.poster
+  // HACK-Z's featured slot shows the shortlist instead of an event card.
+  const featuredPoster = !isHackZ && featured?.poster
     ? { src: featured.poster, width: 1131, height: 1600 }
-    : isHackZ
-      ? { src: "/events/hack-z-poster-2026.png", width: 1600, height: 1066 }
-      : null;
-  // The extended-deadline artwork sits beside the main HACK-Z poster.
-  const deadlinePoster = isHackZ
-    ? { src: "/events/hack-z-abstract-deadline-2026.png", width: 1080, height: 1080 }
     : null;
 
   return (
@@ -90,16 +142,54 @@ export default async function UpcomingEventsPage() {
       ) : (
         <>
           <Reveal delay={0.1}>
-            <article className="glass-card mt-6 overflow-hidden rounded-3xl">
-              {featured.registrationDeadline && (
-                <div className="overflow-hidden bg-gradient-to-r from-accent-rose/20 via-accent-amber/20 to-accent-rose/20 px-4 py-2.5 text-center text-xs font-semibold text-accent-amber sm:text-sm">
-                  Hurry! Registration closes on {formatDate(featured.registrationDeadline)}
+            {isHackZ ? (
+              <article className="glass-card mt-6 overflow-hidden rounded-3xl p-7 sm:p-10">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-faint">
+                  HACK-Z 2026 · Shortlist announced
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+                  Top 55 <span className="text-gradient">Shortlisted Teams</span>
+                </h2>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
+                  Congratulations to the teams moving ahead in HACK-Z 2026 — the 12-hour national-level hackathon.
+                </p>
+
+                <div className="mt-6 overflow-hidden rounded-xl border border-border">
+                  <div className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-border bg-fg/[0.03] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-text-faint sm:grid-cols-[2.25rem_1fr_1fr]">
+                    <span>#</span>
+                    <span>Team name</span>
+                    <span className="hidden sm:block">Team lead</span>
+                  </div>
+                  <ol className="max-h-96 divide-y divide-border/60 overflow-y-auto">
+                    {shortlistedTeams.map(([team, lead], i) => (
+                      <li
+                        key={team}
+                        title={`${team} — ${lead}`}
+                        className="grid grid-cols-[2.25rem_1fr] items-center gap-x-3 px-4 py-2 text-sm sm:grid-cols-[2.25rem_1fr_1fr]"
+                      >
+                        <span className="text-xs tabular-nums text-text-faint">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="truncate font-medium">{team}</span>
+                        <span className="col-start-2 truncate text-xs text-text-muted sm:col-start-auto sm:text-sm">
+                          <span className="sm:hidden">by </span>
+                          {lead}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-              )}
-              <div className={featuredPoster ? "xl:grid xl:grid-cols-[auto_1fr] xl:items-center" : ""}>
-                {featuredPoster && (
-                  <div className="px-4 pt-4 sm:px-8 xl:py-6 xl:pl-6 xl:pr-0">
-                    <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap xl:flex-nowrap">
+              </article>
+            ) : (
+              <article className="glass-card mt-6 overflow-hidden rounded-3xl">
+                {featured.openRegistration && featured.registrationDeadline && (
+                  <div className="overflow-hidden bg-gradient-to-r from-accent-rose/20 via-accent-amber/20 to-accent-rose/20 px-4 py-2.5 text-center text-xs font-semibold text-accent-amber sm:text-sm">
+                    Hurry! Registration closes on {formatDate(featured.registrationDeadline)}
+                  </div>
+                )}
+                <div className={featuredPoster ? "xl:grid xl:grid-cols-[auto_1fr] xl:items-center" : ""}>
+                  {featuredPoster && (
+                    <div className="px-4 pt-4 sm:px-8 xl:py-6 xl:pl-6 xl:pr-0">
                       <Image
                         src={featuredPoster.src}
                         alt={featured.name}
@@ -109,98 +199,60 @@ export default async function UpcomingEventsPage() {
                         className="mx-auto h-auto w-auto max-w-full rounded-2xl sm:max-w-[320px] lg:max-w-[360px] xl:max-h-[calc(100svh-17rem)] xl:max-w-[340px]"
                         priority
                       />
-                      {deadlinePoster && (
-                        <Image
-                          src={deadlinePoster.src}
-                          alt={`${featured.name} abstract submission deadline extended to 9 December 2026, 11:59 PM`}
-                          width={deadlinePoster.width}
-                          height={deadlinePoster.height}
-                          sizes="(min-width: 640px) 250px, 100vw"
-                          className="mx-auto h-auto w-auto max-w-[280px] rounded-2xl sm:max-w-[220px] xl:max-w-[250px]"
-                          loading="eager"
-                        />
-                      )}
-                    </div>
-                  </div>
-                )}
-                <div className="mx-auto flex max-w-3xl flex-col p-7 sm:p-10 xl:mx-0">
-                  {(featured.date || featured.time || featured.location) && (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-accent-cyan sm:text-sm">
-                      {featured.date && (
-                        <span className="flex items-center gap-1.5">
-                          <CalendarDays size={15} />
-                          {formatDate(featured.date)}
-                        </span>
-                      )}
-                      {featured.time && (
-                        <span className="flex items-center gap-1.5">
-                          <Clock size={15} />
-                          {featured.time}
-                        </span>
-                      )}
-                      {featured.location && (
-                        <span className="flex items-center gap-1.5 text-text-muted">
-                          <MapPin size={15} />
-                          {featured.location}
-                        </span>
-                      )}
                     </div>
                   )}
-                  <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
-                    {featured.name}
-                  </h2>
-                  <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-text-muted sm:text-base">
-                    {featured.description}
-                  </p>
-                  {isHackZ && featured.registrationDeadline && (
-                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-amber/10 px-3 py-1.5 text-xs font-semibold text-accent-amber sm:text-sm">
-                      <Clock size={14} />
-                      Abstract submission deadline extended to {formatDate(featured.registrationDeadline)}, 11:59 PM
+                  <div className="mx-auto flex max-w-3xl flex-col p-7 sm:p-10 xl:mx-0">
+                    {(featured.date || featured.time || featured.location) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-accent-cyan sm:text-sm">
+                        {featured.date && (
+                          <span className="flex items-center gap-1.5">
+                            <CalendarDays size={15} />
+                            {formatDate(featured.date)}
+                          </span>
+                        )}
+                        {featured.time && (
+                          <span className="flex items-center gap-1.5">
+                            <Clock size={15} />
+                            {featured.time}
+                          </span>
+                        )}
+                        {featured.location && (
+                          <span className="flex items-center gap-1.5 text-text-muted">
+                            <MapPin size={15} />
+                            {featured.location}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
+                      {featured.name}
+                    </h2>
+                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-text-muted sm:text-base">
+                      {featured.description}
                     </p>
-                  )}
-                  {featured.openRegistration ? (
-                    <Link
-                      href={registerHref(featured)}
-                      className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-accent-cyan to-accent-violet px-6 py-3 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.03]"
-                    >
-                      Register Now
-                      <ArrowUpRight size={16} />
-                    </Link>
-                  ) : featured.registrationLink ? (
-                    <a
-                      href={featured.registrationLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-accent-cyan to-accent-violet px-6 py-3 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.03]"
-                    >
-                      Register Now
-                      <ArrowUpRight size={16} />
-                    </a>
-                  ) : null}
-
-                  {isHackZ && (
-                    <div className="mt-7 flex flex-wrap gap-3">
-                      <a
-                        href="/events/hack-z-brochure-2026-v2.pdf"
-                        download="HACK-Z-2026-Brochure.pdf"
-                        className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-fg/[0.04]"
+                    {featured.openRegistration ? (
+                      <Link
+                        href={registerHref(featured)}
+                        className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-accent-cyan to-accent-violet px-6 py-3 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.03]"
                       >
-                        <Download size={16} />
-                        Download brochure
-                      </a>
+                        Register Now
+                        <ArrowUpRight size={16} />
+                      </Link>
+                    ) : featured.registrationLink ? (
                       <a
-                        href="/HACK-Z-2026-Abstract-Template.docx"
-                        download="HACK-Z-2026-Abstract-Template.docx"
-                        className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-fg/[0.04]"
+                        href={featured.registrationLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-accent-cyan to-accent-violet px-6 py-3 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.03]"
                       >
-                        <FileText size={16} />
-                        Abstract template
+                        Register Now
+                        <ArrowUpRight size={16} />
                       </a>
-                    </div>
-                  )}
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            )}
           </Reveal>
 
           {rest.length > 0 && (

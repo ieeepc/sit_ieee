@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CalendarDays, Clock, MapPin, ArrowLeft, Download, FileText } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { findUpcomingEvent, isRegistrationOpen } from "@/lib/events";
@@ -40,10 +40,12 @@ export async function generateMetadata({ params }: PageProps<"/upcoming-events/[
 export default async function RegisterPage({ params }: PageProps<"/upcoming-events/[id]/register">) {
   const { id } = await params;
   const event = await getEvent(id);
-  if (!event || !event.openRegistration) notFound();
+  if (!event) notFound();
 
   const open = isRegistrationOpen(event);
-  if (/hack[- ]?z/i.test(`${event.name} ${event.slug ?? ""}`) && open) {
+  if (!open) redirect("/upcoming-events");
+
+  if (/hack[- ]?z/i.test(`${event.name} ${event.slug ?? ""}`)) {
     const stageLabels = [
       { number: "01", name: "Your team", stage: "leader" },
       { number: "02", name: "Members", stage: "team" },
@@ -152,14 +154,10 @@ export default async function RegisterPage({ params }: PageProps<"/upcoming-even
             )}
 
             <div className="mt-8 border-t border-border pt-7">
-              {open ? (
-                <EventRegisterForm
-                  eventId={event.slug || event._id}
-                  hackathon={/hack[- ]?z/i.test(`${event.name} ${event.slug ?? ""}`)}
-                />
-              ) : (
-                <p className="text-sm text-accent-amber">Registrations for this event are closed.</p>
-              )}
+              <EventRegisterForm
+                eventId={event.slug || event._id}
+                hackathon={/hack[- ]?z/i.test(`${event.name} ${event.slug ?? ""}`)}
+              />
             </div>
           </div>
         </Reveal>

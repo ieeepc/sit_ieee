@@ -35,11 +35,11 @@ export default async function RegistrationStagePage({
   if (!["leader", "team", "abstract"].includes(stage)) notFound();
 
   const event = await getEvent(id);
-  if (!event || !event.openRegistration) notFound();
+  if (!event) notFound();
+  if (!isRegistrationOpen(event)) redirect("/upcoming-events");
   if (!/hack[- ]?z/i.test(`${event.name} ${event.slug ?? ""}`)) {
     redirect(`/upcoming-events/${event.slug || event._id}/register`);
   }
-  if (!isRegistrationOpen(event)) notFound();
 
   const stageNumber = stage === "leader" ? 1 : stage === "team" ? 2 : 3;
   const stageLabels = ["Your team", "Members", "Abstract"];
